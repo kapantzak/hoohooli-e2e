@@ -20,7 +20,7 @@ const SCREENS = {
   desktop: { width: 1280, height: 900 },
 };
 
-const TESTS_PER_SCREEN = 4;
+const TESTS_PER_SCREEN = 5;
 /** The first two products are for `purchase.spec.ts`. */
 const OTHER_TESTS = 2;
 
@@ -85,6 +85,26 @@ Object.entries(SCREENS).forEach(([screen, viewport], index) => {
       await checkout.payButton().click();
       await checkout.approveAtBank();
       await expectOrder(page);
+    });
+
+    test('and reloading before the shop answers', async ({ page, playwright, baseURL }) => {
+      const checkout = await openPaymentStep(page, product(4));
+      await checkout.fillCard(CARDS.accepted);
+      // Stripe tells a real shop about the payment; here a request without this browser does it.
+      const cookies = await page.context().storageState();
+      const stripe = await playwright.request.newContext({ baseURL, storageState: cookies });
+      const placed = new Promise<void>((resolve) => {
+        // The browser gets no answer, as when a phone loses its connection.
+        page.route('**/api/checkout/complete', async () => {
+          await stripe.post('/api/checkout/complete', { data: {} });
+          resolve();
+        }, { times: 1 });
+      });
+      await checkout.payButton().click();
+      await placed;
+      await page.goto('/checkout');
+      await expectOrder(page);
+      await stripe.dispose();
     });
 
     test('by bank transfer', async ({ page }) => {
