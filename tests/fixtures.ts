@@ -11,6 +11,8 @@ export const test = base.extend({
       return (url.hostname.includes('google-analytics.com') || url.hostname.includes('analytics.google.com'))
         && url.pathname.includes('collect');
     }, (route) => route.abort());
+    // The same for Sentry, which this address of the site forwards to.
+    await page.route('**/monitoring?*', (route) => route.fulfill({ json: {} }));
     await use(page);
   },
 });

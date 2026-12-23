@@ -22,6 +22,18 @@ npm run test:ui   # run in Playwright's interactive UI mode
 npm run report    # open the last HTML report
 ```
 
+## New shop
+
+`tests/purchase.spec.ts`, `tests/account.spec.ts` and `tests/reset-link.spec.ts` are for the new shop and fail on the current one. Merge them when the new shop goes live. Until then, run them against a local production build of the storefront:
+
+```bash
+BASE_URL=http://localhost:3100 npx playwright test --project=chromium
+```
+
+- They need the imported catalog and the courier prices of the backend's `npm run setup:shipping`.
+- WebKit refuses the shop's secure cookies without HTTPS, so carts and logins fail there on `localhost`.
+- The account test creates a customer, so it is skipped unless the shop is on `localhost`.
+
 ## Project structure
 
 - `pages/` — Page Object Model classes (one per page/component)
