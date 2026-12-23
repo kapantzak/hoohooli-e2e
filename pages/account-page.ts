@@ -16,7 +16,7 @@ export class AccountPage extends BasePage {
   }
 
   address(city: string) {
-    return this.page.locator('address', { hasText: city });
+    return this.page.locator('address:visible', { hasText: city });
   }
 
   async register(email: string, password: string) {

@@ -9,9 +9,10 @@ export class ProductPage extends BasePage {
     return this.page.getByRole('button', { name: 'Κάντε μια επιλογή' }).first();
   }
 
-  // The radio button itself is hidden behind its label.
+  // The radio button itself is hidden behind its label. While the page loads,
+  // Next.js can hold a second, hidden copy of it.
   async chooseColour(name: string) {
-    await this.page.locator('label', { hasText: name }).click();
+    await this.page.locator('label:visible', { hasText: name }).click();
   }
 
   selectedColour() {

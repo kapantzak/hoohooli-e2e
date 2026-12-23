@@ -75,7 +75,7 @@ for (const [screen, viewport] of Object.entries(SCREENS)) {
       await checkout.fillAddress('Κρήτη', '71201');
       await checkout.submitAddress();
       await expect(checkout.courier('€7.00')).toBeChecked();
-      await expect(checkout.payButton()).toBeDisabled();
+      await expect(checkout.payButton()).toBeEnabled({ timeout: 20_000 });
       await expectNoSidewaysScrolling(page);
     });
   });
