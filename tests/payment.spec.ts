@@ -106,7 +106,8 @@ Object.entries(SCREENS).forEach(([screen, viewport], index) => {
       });
       await checkout.payButton().click();
       await placed;
-      await page.goto('/checkout');
+      // Safari may cut the open request first, and then the shop itself moves on.
+      await page.evaluate(() => location.assign('/checkout'));
       await expectOrder(page);
       await stripe.dispose();
     });

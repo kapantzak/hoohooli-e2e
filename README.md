@@ -34,11 +34,20 @@ BASE_URL=http://localhost:3100 npx playwright test --project=chromium
 - WebKit refuses the shop's secure cookies without HTTPS, so carts and logins fail there on `localhost`.
 - The account test creates a customer, and the payment tests place orders with Stripe's test cards. They are skipped unless the shop is on `localhost` or a preview with `TEST_ORDERS=1`. The shop needs Stripe test keys.
 
-Against a protected Vercel preview of a branch, from the storefront's folder (Vercel's CLI supplies a token that expires, for its login page):
+Against a protected Vercel preview of a branch. In the storefront's folder, get a token for Vercel's login page, which works for 12 hours. Keep it in a file outside the projects:
 
 ```bash
-BASE_URL=https://<project>-git-<branch>-<team>.vercel.app TEST_ORDERS=1 vercel env run -- npm --prefix <path to this project> test
+vercel env pull <file> --environment development
 ```
+
+Then here:
+
+```bash
+BASE_URL=https://<project>-git-<branch>-<team>.vercel.app TEST_ORDERS=1 node --env-file=<file> node_modules/.bin/playwright test --project=chromium
+```
+
+- Run one browser at a time. Together they compete for the last piece of a product, and the shop rightly refuses one of them.
+- On macOS 27, this version of Playwright's Firefox hangs at the start ([report](https://github.com/microsoft/playwright/issues/42768)). Set `CFFIXED_USER_HOME` to an empty folder.
 
 The preview of `main` is the live shop, so orders are never placed there.
 
