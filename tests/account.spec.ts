@@ -1,12 +1,13 @@
 import { AccountPage } from '../pages/account-page';
 import { HomePage } from '../pages/home-page';
 import { test, expect } from './fixtures';
+import { allowsTestOrders } from './preview';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('registers, saves an address, logs out and logs in again', async ({ page, baseURL }) => {
+test('registers, saves an address, logs out and logs in again', async ({ page }) => {
   // It creates a customer on every run, so never on the live shop.
-  test.skip(new URL(baseURL ?? 'https://unknown').hostname !== 'localhost', 'only on a local shop');
+  test.skip(!allowsTestOrders, 'only on a local shop or an allowed preview');
 
   const unique = `${Date.now()}-${test.info().parallelIndex}`;
   const email = `e2e-${unique}@example.com`;

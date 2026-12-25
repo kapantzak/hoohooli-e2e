@@ -32,8 +32,15 @@ BASE_URL=http://localhost:3100 npx playwright test --project=chromium
 
 - They need the imported catalog and the courier prices of the backend's `npm run setup:shipping`.
 - WebKit refuses the shop's secure cookies without HTTPS, so carts and logins fail there on `localhost`.
-- The account test creates a customer, so it is skipped unless the shop is on `localhost`.
-- The payment tests place orders with Stripe's test cards, so they are skipped unless the shop is on `localhost`. The local shop needs Stripe test keys.
+- The account test creates a customer, and the payment tests place orders with Stripe's test cards. They are skipped unless the shop is on `localhost` or a preview with `TEST_ORDERS=1`. The shop needs Stripe test keys.
+
+Against a protected Vercel preview of a branch, from the storefront's folder (Vercel's CLI supplies a token that expires, for its login page):
+
+```bash
+BASE_URL=https://<project>-git-<branch>-<team>.vercel.app TEST_ORDERS=1 vercel env run -- npm --prefix <path to this project> test
+```
+
+The preview of `main` is the live shop, so orders are never placed there.
 
 ## Project structure
 

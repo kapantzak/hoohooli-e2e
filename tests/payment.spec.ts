@@ -2,11 +2,11 @@ import { Page } from '@playwright/test';
 import { CheckoutPage } from '../pages/checkout-page';
 import { HomePage } from '../pages/home-page';
 import { test, expect } from './fixtures';
+import { allowsTestOrders, previewHeaders } from './preview';
 
-// These tests place orders, so they never run against the real shop. The local
-// shop must use Stripe's test keys.
-const isLocal = new URL(process.env.BASE_URL ?? 'https://none.invalid').hostname === 'localhost';
-test.skip(!isLocal, 'Places orders; runs on localhost only');
+// These tests place orders, so they never run against the real shop. The shop
+// must use Stripe's test keys.
+test.skip(!allowsTestOrders, 'Places orders; runs on localhost or an allowed preview only');
 
 // Stripe's published test cards.
 const CARDS = {
@@ -92,7 +92,11 @@ Object.entries(SCREENS).forEach(([screen, viewport], index) => {
       await checkout.fillCard(CARDS.accepted);
       // Stripe tells a real shop about the payment; here a request without this browser does it.
       const cookies = await page.context().storageState();
-      const stripe = await playwright.request.newContext({ baseURL, storageState: cookies });
+      const stripe = await playwright.request.newContext({
+        baseURL,
+        storageState: cookies,
+        extraHTTPHeaders: previewHeaders,
+      });
       const placed = new Promise<void>((resolve) => {
         // The browser gets no answer, as when a phone loses its connection.
         page.route('**/api/checkout/complete', async () => {
