@@ -53,7 +53,7 @@ export class CheckoutPage extends BasePage {
   }
 
   orderButton() {
-    return this.page.getByRole('button', { name: 'Ολοκλήρωση παραγγελίας' });
+    return this.page.getByRole('button', { name: 'Παραγγελία με υποχρέωση πληρωμής' });
   }
 
   /** Stripe's form is in a frame without a stable name. */
